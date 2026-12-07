@@ -34,5 +34,6 @@ algorithm = "sha256"
 format = "multi-hash"
 
 [metadata]
+license = "MIT"
 authors = ["Altagen"]
 tags = ["kde", "plasma", "theme", "ricing", "cli"]
