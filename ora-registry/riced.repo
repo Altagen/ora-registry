@@ -1,0 +1,38 @@
+name = "riced"
+description = "Riced — theme-as-code engine for KDE Plasma 6: one theme.toml, one themed desktop, reversible"
+repo_version = 1
+homepage = "https://github.com/Altagen/Riced"
+
+[source]
+type = "github-releases"
+repo = "Altagen/Riced"
+
+[source.download]
+# goreleaser names: riced_0.1.4_linux_amd64.tar.gz
+url = "https://github.com/Altagen/Riced/releases/download/{version}/riced_{version}_{os}_{arch}.tar.gz"
+
+[platform.os_map]
+linux = "linux"
+
+[platform.arch_map]
+x86_64 = "amd64"
+aarch64 = "arm64"
+
+[install]
+# A static binary at the root of the archive, beside its docs. Nothing to run after: Riced
+# writes to ~/.config only when asked (`riced apply`), and `riced doctor` says which KDE
+# tools it found.
+binaries = ["riced"]
+
+[security]
+allow_insecure = false
+
+[security.checksum]
+# One file for both archives, as `sha256  filename` lines.
+url = "https://github.com/Altagen/Riced/releases/download/{version}/checksums.txt"
+algorithm = "sha256"
+format = "multi-hash"
+
+[metadata]
+authors = ["Altagen"]
+tags = ["kde", "plasma", "theme", "ricing", "cli"]

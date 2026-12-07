@@ -1,0 +1,86 @@
+name = "tofv"
+description = "TOFV — Tray OpenFortiVPN: an unprivileged desktop client wrapping openfortivpn"
+repo_version = 1
+homepage = "https://github.com/Altagen/TOFV"
+
+[source]
+type = "github-releases"
+repo = "Altagen/TOFV"
+
+[source.download]
+url = "https://github.com/Altagen/TOFV/releases/download/{version}/tofv-{version}-{os}-{arch}.tar.gz"
+
+[platform.os_map]
+linux = "linux"
+
+[platform.arch_map]
+x86_64 = "x86_64"
+
+[install]
+# The archive unpacks into tofv-<version>-linux-x86_64/, kept whole in Ora's package folder.
+binaries = ["tofv-*/tofv-app", "tofv-*/tofv"]
+# The launcher entry, the icons and the autostart entry, by TOFV's own script — its --user
+# part, which needs no root and leaves Ora's links in ~/.local/bin alone (0.1.4 and later).
+#
+# The root helper and its polkit rule are NOT installed here: Ora never elevates. The
+# script prints the one command for it (`install-bin.sh --helper`), and `tofv doctor`
+# prints it again whenever the helper is missing or older than the app.
+#
+# A release before 0.1.4 has no --user: its script would install everything, sudo
+# included, so it is not run and the person is told.
+post_install = '''
+s=$(ls "$INSTALL_DIR"/tofv-*/install-bin.sh)
+if grep -q -e '--user)' "$s"; then
+  sh "$s" --user
+else
+  echo "TOFV $VERSION predates the --user install: run $s yourself (it uses sudo)."
+fi
+'''
+
+[security]
+allow_insecure = false
+
+[security.checksum]
+# One file for the archive and its SBOM, as `sha256  filename` lines.
+url = "https://github.com/Altagen/TOFV/releases/download/{version}/SHA256SUMS.txt"
+algorithm = "sha256"
+format = "multi-hash"
+
+[metadata]
+license = "MIT"
+authors = ["Altagen"]
+tags = ["vpn", "fortinet", "openfortivpn", "tray", "gui"]
+
+# TOFV is only a wrapper: what it wraps comes from the distribution. Checked before
+# anything is downloaded; missing, Ora names the package and offers to install it.
+# pppd is not listed: it is a dependency of every distribution's openfortivpn package, and
+# it lives in /usr/sbin, off a user's PATH on some systems, where it would read as missing.
+[[metadata.dependencies]]
+name = "openfortivpn"
+command = "openfortivpn"
+os = ["linux"]
+packages = { arch = "openfortivpn", debian = "openfortivpn", fedora = "openfortivpn", suse = "openfortivpn" }
+
+[[metadata.dependencies]]
+name = "pkexec (polkit)"
+command = "pkexec"
+os = ["linux"]
+packages = { arch = "polkit", debian = "pkexec", fedora = "polkit", suse = "polkit" }
+
+[[metadata.dependencies]]
+name = "secret-tool (libsecret)"
+command = "secret-tool"
+os = ["linux"]
+packages = { arch = "libsecret", debian = "libsecret-tools", fedora = "libsecret", suse = "libsecret-tools" }
+
+[[metadata.dependencies]]
+name = "WebKitGTK 4.1"
+library = "libwebkit2gtk-4.1.so.0"
+os = ["linux"]
+packages = { arch = "webkit2gtk-4.1", debian = "libwebkit2gtk-4.1-0", fedora = "webkit2gtk4.1", suse = "libwebkit2gtk-4_1-0" }
+
+[[metadata.dependencies]]
+name = "GTK 3"
+library = "libgtk-3.so.0"
+os = ["linux"]
+packages = { arch = "gtk3", debian = "libgtk-3-0", fedora = "gtk3", suse = "libgtk-3-0" }
