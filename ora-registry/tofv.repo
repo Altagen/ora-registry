@@ -19,21 +19,31 @@ x86_64 = "x86_64"
 [install]
 # The archive unpacks into tofv-<version>-linux-x86_64/, kept whole in Ora's package folder.
 binaries = ["tofv-*/tofv-app", "tofv-*/tofv"]
-# The launcher entry, the icons and the autostart entry, by TOFV's own script — its --user
-# part, which needs no root and leaves Ora's links in ~/.local/bin alone (0.1.4 and later).
+# TOFV's own script does both parts (0.1.4 and later):
+#   --helper  the root helper and its polkit rule. The script calls sudo, which asks for the
+#             password in the terminal; Ora itself never runs as root. Replayed on every
+#             update, so the helper never lags behind the app.
+#   --user    the launcher entry, the icons and the autostart entry. No root, and Ora's
+#             links in ~/.local/bin are left alone.
+# A refused or failed sudo keeps the install and the user part; the command to run later
+# is printed, and `tofv doctor` prints it again.
 #
-# The root helper and its polkit rule are NOT installed here: Ora never elevates. The
-# script prints the one command for it (`install-bin.sh --helper`), and `tofv doctor`
-# prints it again whenever the helper is missing or older than the app.
-#
-# A release before 0.1.4 has no --user: its script would install everything, sudo
-# included, so it is not run and the person is told.
+# A release before 0.1.4 has no --user: its script would overwrite Ora's links, so it is
+# not run and the person is told.
 post_install = '''
 s=$(ls "$INSTALL_DIR"/tofv-*/install-bin.sh)
-if grep -q -e '--user)' "$s"; then
-  sh "$s" --user
-else
+if ! grep -q -e '--user)' "$s"; then
   echo "TOFV $VERSION predates the --user install: run $s yourself (it uses sudo)."
+  exit 0
+fi
+# Root helper and polkit rule: sudo asks for the password here.
+sh "$s" --helper >/dev/null || failed=1
+# Launcher, icons, autostart: no root.
+sh "$s" --user >/dev/null
+"${s%/*}/tofv" doctor 2>/dev/null || true
+if [ -n "$failed" ]; then
+  echo "Root helper not installed. Run: $s --helper" >&2
+  exit 1
 fi
 '''
 
