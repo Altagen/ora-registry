@@ -89,6 +89,13 @@ library = "libwebkit2gtk-4.1.so.0"
 os = ["linux"]
 packages = { arch = "webkit2gtk-4.1", debian = "libwebkit2gtk-4.1-0", fedora = "webkit2gtk4.1", suse = "libwebkit2gtk-4_1-0" }
 
+# The tray icon. Without it TOFV still connects, but nothing shows in the panel.
+[[metadata.dependencies]]
+name = "tray icon (libayatana-appindicator)"
+library = "libayatana-appindicator3.so.1"
+os = ["linux"]
+packages = { arch = "libayatana-appindicator", debian = "libayatana-appindicator3-1", fedora = "libayatana-appindicator-gtk3", suse = "libayatana-appindicator3-1" }
+
 [[metadata.dependencies]]
 name = "GTK 3"
 library = "libgtk-3.so.0"
